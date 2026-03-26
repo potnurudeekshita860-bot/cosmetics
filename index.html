@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMIÈRE — Luxury Cosmetics</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Josefin+Sans:wght@200;300;400;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════ */
+:root {
+  --ink: #0D0B0E;
+  --ink2: #1A1520;
+  --card: #141018;
+  --rose: #C8846A;
+  --rose-lt: #E8A898;
+  --gold: #B8962E;
+  --gold-lt: #D4B060;
+  --blush: #F0D8D0;
+  --mist: rgba(240,216,208,0.08);
+  --border: rgba(200,132,106,0.18);
+  --border2: rgba(184,150,46,0.2);
+  --text: #EDE8E3;
+  --text2: rgba(237,232,227,0.55);
+  --text3: rgba(237,232,227,0.28);
+}
+
+/* ═══════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Josefin Sans', sans-serif;
+  background: var(--ink);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: none;
+}
+img { display: block; max-width: 100%; }
+button, a { cursor: none; }
+
+/* ═══════════════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════════════ */
+#cur {
+  width: 8px; height: 8px;
+  background: var(--rose);
+  border-radius: 50%;
+  position: fixed; z-index: 9999; pointer-events: none;
+  transform: translate(-50%,-50%);
+  transition: width .2s, height .2s, background .2s;
+}
+#cur-ring {
+  width: 32px; height: 32px;
+  border: 1px solid rgba(200,132,106,0.5);
+  border-radius: 50%;
+  position: fixed; z-index: 9998; pointer-events: none;
+  transform: translate(-50%,-50%);
+  transition: all .15s ease;
+}
+body:has(button:hover) #cur, body:has(a:hover) #cur { width:14px; height:14px; background:var(--gold); }
+body:has(button:hover) #cur-ring, body:has(a:hover) #cur-ring { width:44px; height:44px; border-color:var(--gold); }
+
+/* ═══════════════════════════════════════
+   NOISE TEXTURE OVERLAY
+═══════════════════════════════════════ */
+body::after {
+  content:''; position:fixed; inset:0; z-index:9990; pointer-events:none;
+  opacity:0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px;
+}
+
+/* ═══════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════ */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--ink); }
+::-webkit-scrollbar-thumb { background: var(--rose); }
+
+/* ═══════════════════════════════════════
+   PAGES
+═══════════════════════════════════════ */
+.page { display:none; animation: pgIn .5s ease; }
+.page.active { display:block; }
+@keyframes pgIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+/* ═══════════════════════════════════════
+   NAVBAR
+═══════════════════════════════════════ */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:500;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.4rem 3.5rem;
+  background: rgba(13,11,14,0.88);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.7rem; font-weight: 300; letter-spacing: 0.4em;
+  color: var(--blush); text-decoration: none;
+}
+.nav-logo span { color: var(--rose); }
+.nav-links { display:flex; gap:2.4rem; list-style:none; }
+.nav-links a {
+  color: var(--text2); text-decoration: none;
+  font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 300;
+  transition: color .2s; position: relative;
+}
+.nav-links a::after {
+  content:''; position:absolute; bottom:-5px; left:0; right:0; height:1px;
+  background: var(--rose); transform:scaleX(0); transform-origin:left; transition:transform .3s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--blush); }
+.nav-links a:hover::after, .nav-links a.active::after { transform:scaleX(1); }
+.nav-right { display:flex; align-items:center; gap:1.2rem; }
+.nav-search {
+  background:none; border:none; color:var(--text2); font-size:1rem; padding:4px;
+  transition:color .2s;
+}
+.nav-search:hover { color:var(--rose); }
+.nav-cart-btn {
+  display:flex; align-items:center; gap:8px;
+  background:transparent; border:1px solid var(--border);
+  color:var(--text2); padding:0.45rem 1.1rem;
+  font-family:'Josefin Sans',sans-serif; font-size:0.68rem; letter-spacing:0.2em; text-transform:uppercase; font-weight:300;
+  transition:all .25s;
+}
+.nav-cart-btn:hover { border-color:var(--rose); color:var(--rose); }
+.cart-dot {
+  width:17px; height:17px; background:var(--rose); border-radius:50%;
+  font-size:0.6rem; font-weight:600; color:var(--ink);
+  display:inline-flex; align-items:center; justify-content:center;
+}
+
+/* ═══════════════════════════════════════
+   SECTION ATOMS
+═══════════════════════════════════════ */
+.eyebrow {
+  font-size:0.62rem; letter-spacing:0.35em; text-transform:uppercase; font-weight:300;
+  color:var(--rose); display:block; margin-bottom:0.6rem;
+}
+.display-title {
+  font-family:'Cormorant Garamond',serif; font-weight:300;
+  line-height:0.96;
+}
+.display-title em { font-style:italic; color:var(--rose-lt); }
+.display-title .gold { color:var(--gold-lt); }
+
+/* ═══════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════ */
+.btn {
+  display:inline-block; text-decoration:none;
+  font-family:'Josefin Sans',sans-serif; font-weight:300;
+  font-size:0.68rem; letter-spacing:0.22em; text-transform:uppercase;
+  transition:all .28s; border:none;
+}
+.btn-rose {
+  background:var(--rose); color:var(--ink);
+  padding:0.85rem 2.2rem;
+}
+.btn-rose:hover { background:var(--rose-lt); transform:translateY(-2px); box-shadow:0 12px 40px rgba(200,132,106,0.35); }
+.btn-outline {
+  background:transparent; color:var(--text);
+  border:1px solid var(--border); padding:0.85rem 2.2rem;
+}
+.btn-outline:hover { border-color:var(--rose); color:var(--rose); transform:translateY(-2px); }
+.btn-ghost {
+  background:transparent; color:var(--text2);
+  font-size:0.63rem; letter-spacing:0.18em; text-transform:uppercase;
+  border-bottom:1px solid var(--text3); padding-bottom:3px;
+  transition:all .2s;
+}
+.btn-ghost:hover { color:var(--rose); border-color:var(--rose); }
+
+/* ═══════════════════════════════════════
+   PRODUCT CARD
+═══════════════════════════════════════ */
+.prod-card {
+  background:var(--card); border:1px solid var(--border);
+  overflow:hidden; transition:all .35s; position:relative;
+}
+.prod-card:hover { transform:translateY(-6px); border-color:rgba(200,132,106,0.45); box-shadow:0 30px 70px rgba(0,0,0,0.6); }
+.prod-img {
+  height:240px; background:linear-gradient(145deg,#1e1420,#0d0b0e);
+  display:flex; align-items:center; justify-content:center;
+  font-size:4.5rem; position:relative; overflow:hidden;
+}
+.prod-img::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 55% 35%, rgba(200,132,106,0.1), transparent 65%);
+}
+.prod-badge {
+  position:absolute; top:12px; right:12px;
+  font-size:0.58rem; letter-spacing:0.15em; text-transform:uppercase; font-weight:600;
+  padding:0.25rem 0.65rem; z-index:1;
+}
+.badge-new { background:var(--rose); color:var(--ink); }
+.badge-sale { background:var(--gold); color:var(--ink); }
+.badge-ltd { background:transparent; border:1px solid var(--rose); color:var(--rose); }
+.prod-body { padding:1.4rem 1.5rem; }
+.prod-cat { font-size:0.58rem; letter-spacing:0.22em; text-transform:uppercase; color:var(--rose); margin-bottom:0.4rem; font-weight:300; }
+.prod-name { font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:400; margin-bottom:0.35rem; line-height:1.2; }
+.prod-desc { color:var(--text2); font-size:0.75rem; line-height:1.6; font-weight:300; margin-bottom:1.2rem; }
+.prod-foot { display:flex; justify-content:space-between; align-items:center; }
+.prod-price { font-family:'Cormorant Garamond',serif; font-size:1.4rem; font-weight:300; color:var(--gold-lt); }
+.prod-price s { font-size:0.85rem; color:var(--text3); margin-right:6px; }
+.add-cart-btn {
+  background:transparent; border:1px solid var(--border);
+  color:var(--text2); padding:0.42rem 1rem;
+  font-family:'Josefin Sans',sans-serif; font-size:0.62rem; letter-spacing:0.16em; text-transform:uppercase; font-weight:300;
+  transition:all .22s;
+}
+.add-cart-btn:hover { background:var(--rose); border-color:var(--rose); color:var(--ink); }
+.wishlist-btn {
+  position:absolute; top:12px; left:12px;
+  background:rgba(13,11,14,0.7); border:1px solid var(--border);
+  width:30px; height:30px; display:flex; align-items:center; justify-content:center;
+  font-size:0.85rem; transition:all .2s; opacity:0;
+}
+.prod-card:hover .wishlist-btn { opacity:1; }
+.wishlist-btn:hover { background:var(--rose); border-color:var(--rose); }
+.wishlist-btn.wishlisted { opacity:1; background:var(--rose); border-color:var(--rose); }
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+#toast {
+  position:fixed; bottom:2rem; left:50%; transform:translateX(-50%) translateY(80px);
+  background:var(--card); border:1px solid var(--border);
+  color:var(--blush); padding:0.8rem 1.8rem;
+  font-size:0.72rem; letter-spacing:0.1em; white-space:nowrap;
+  z-index:800; opacity:0; transition:all .4s cubic-bezier(.34,1.56,.64,1);
+}
+#toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+/* ═══════════════════════════════════════
+   MARQUEE
+═══════════════════════════════════════ */
+.marquee { background:var(--rose); padding:0.6rem 0; overflow:hidden; white-space:nowrap; }
+.marquee-inner { display:inline-block; animation:mq 28s linear infinite; }
+.marquee-inner span { font-size:0.65rem; letter-spacing:0.28em; text-transform:uppercase; color:var(--ink); margin:0 2.5rem; font-weight:600; }
+@keyframes mq { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+footer {
+  background:var(--ink2); border-top:1px solid var(--border);
+  padding:5rem 3.5rem 2.5rem;
+}
+.footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:3rem; margin-bottom:4rem; }
+.footer-brand-name { font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:300; letter-spacing:0.35em; color:var(--blush); margin-bottom:0.8rem; }
+.footer-brand-name span { color:var(--rose); }
+.footer-tagline { color:var(--text3); font-size:0.75rem; line-height:1.7; max-width:240px; font-weight:300; }
+.footer-col h4 { font-size:0.62rem; letter-spacing:0.28em; text-transform:uppercase; color:var(--rose); margin-bottom:1.2rem; font-weight:400; }
+.footer-links { list-style:none; }
+.footer-links li { margin-bottom:0.55rem; }
+.footer-links a { color:var(--text3); text-decoration:none; font-size:0.75rem; font-weight:300; transition:color .2s; letter-spacing:0.06em; }
+.footer-links a:hover { color:var(--blush); }
+.footer-bottom { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:2rem; }
+.footer-copy { font-size:0.65rem; color:var(--text3); letter-spacing:0.08em; }
+.social-row { display:flex; gap:0.7rem; }
+.soc-btn { width:32px; height:32px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--text3); text-decoration:none; font-size:0.75rem; transition:all .2s; }
+.soc-btn:hover { border-color:var(--rose); color:var(--rose); }
+
+/* ═══════════════════════════════════════
+   HOME — HERO
+═══════════════════════════════════════ */
+.hero {
+  min-height:100vh; display:grid; grid-template-columns:1fr 1fr;
+  padding-top:5rem; position:relative; overflow:hidden;
+}
+.hero-bg {
+  position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse at 75% 30%, rgba(200,132,106,0.1) 0%, transparent 55%),
+    radial-gradient(ellipse at 15% 80%, rgba(184,150,46,0.07) 0%, transparent 45%);
+}
+.hero-left {
+  display:flex; flex-direction:column; justify-content:center;
+  padding:4rem 3.5rem 4rem 5rem; position:relative; z-index:1;
+}
+.hero-pretitle {
+  display:inline-flex; align-items:center; gap:0.8rem;
+  font-size:0.62rem; letter-spacing:0.32em; text-transform:uppercase; font-weight:300;
+  color:var(--gold-lt); margin-bottom:2rem;
+}
+.hero-pretitle::before { content:''; width:30px; height:1px; background:var(--gold); }
+.hero-title {
+  font-family:'Cormorant Garamond',serif; font-weight:300;
+  font-size:clamp(4rem,6vw,7rem); line-height:0.92; margin-bottom:2rem;
+}
+.hero-title .ht1 { display:block; }
+.hero-title .ht2 { display:block; font-style:italic; color:var(--rose-lt); }
+.hero-title .ht3 { display:block; color:var(--gold-lt); font-size:0.55em; letter-spacing:0.35em; font-style:normal; margin-top:0.5em; }
+.hero-sub { color:var(--text2); font-size:0.85rem; line-height:1.8; max-width:380px; margin-bottom:2.8rem; font-weight:300; }
+.hero-cta { display:flex; gap:1.2rem; align-items:center; flex-wrap:wrap; }
+.hero-stats { display:flex; gap:2.8rem; margin-top:4rem; padding-top:2.5rem; border-top:1px solid var(--border); }
+.hs-num { font-family:'Cormorant Garamond',serif; font-size:2.2rem; font-weight:300; color:var(--gold-lt); line-height:1; }
+.hs-lbl { font-size:0.6rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--text3); margin-top:4px; }
+
+/* HERO RIGHT */
+.hero-right {
+  position:relative; z-index:1;
+  display:flex; align-items:center; justify-content:center;
+  padding:4rem 3.5rem;
+}
+.hero-orb {
+  width:360px; height:360px; border-radius:50%;
+  background:radial-gradient(circle at 38% 38%, #2a1c22, #0d0b0e);
+  border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:9rem; position:relative;
+  animation:orb-float 5s ease-in-out infinite;
+  box-shadow:0 0 100px rgba(200,132,106,0.12), inset 0 0 60px rgba(0,0,0,0.6);
+}
+@keyframes orb-float { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-16px) scale(1.01)} }
+.orb-ring {
+  position:absolute; inset:-20px; border-radius:50%;
+  border:1px dashed rgba(200,132,106,0.2);
+  animation:spin 30s linear infinite;
+}
+.orb-ring-2 {
+  position:absolute; inset:-44px; border-radius:50%;
+  border:1px dashed rgba(184,150,46,0.1);
+  animation:spin 50s linear infinite reverse;
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+.hero-float-card {
+  position:absolute; background:var(--card); border:1px solid var(--border);
+  padding:0.8rem 1.1rem; font-size:0.72rem;
+  animation:orb-float 5s ease-in-out infinite;
+}
+.hfc1 { top:18%; right:-2%; border-color:rgba(200,132,106,0.35); animation-delay:-1s; }
+.hfc2 { bottom:22%; left:-5%; border-color:rgba(184,150,46,0.35); animation-delay:-2.5s; }
+.hfc3 { top:55%; right:-8%; border-color:var(--border); animation-delay:-0.8s; }
+.hfc-label { font-size:0.55rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--rose); margin-bottom:3px; }
+.hfc-val { color:var(--blush); font-weight:400; }
+
+/* ═══════════════════════════════════════
+   HOME — BRANDS TICKER
+═══════════════════════════════════════ */
+.brands-row {
+  display:flex; gap:0; border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+}
+.brand-cell {
+  flex:1; padding:1.5rem; text-align:center;
+  border-right:1px solid var(--border);
+  font-family:'Cormorant Garamond',serif; font-size:1.1rem; font-weight:300;
+  color:var(--text3); letter-spacing:0.3em; text-transform:uppercase;
+  transition:color .3s;
+}
+.brand-cell:last-child { border-right:none; }
+.brand-cell:hover { color:var(--rose-lt); }
+
+/* ═══════════════════════════════════════
+   HOME — FEATURED SECTION
+═══════════════════════════════════════ */
+.section { padding:6rem 3.5rem; }
+.section-head { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:3rem; }
+.prod-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.2rem; }
+.prod-grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1.2rem; }
+
+/* ═══════════════════════════════════════
+   HOME — EDITORIAL BAND
+═══════════════════════════════════════ */
+.editorial {
+  display:grid; grid-template-columns:1fr 1fr;
+  border:1px solid var(--border); margin:0 3.5rem;
+}
+.ed-left {
+  background:radial-gradient(ellipse at 40% 50%, #2a1c22, #0d0b0e);
+  padding:5rem; display:flex; flex-direction:column; justify-content:center;
+  font-size:8rem; position:relative; overflow:hidden;
+  text-align:center; min-height:420px;
+}
+.ed-left::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 50%, rgba(200,132,106,0.08), transparent 65%); }
+.ed-right { padding:4rem 3.5rem; display:flex; flex-direction:column; justify-content:center; }
+.ed-right p { color:var(--text2); font-size:0.85rem; line-height:1.85; font-weight:300; margin:1.2rem 0 2rem; max-width:420px; }
+
+/* ═══════════════════════════════════════
+   HOME — BEST SELLERS STRIP
+═══════════════════════════════════════ */
+.bestseller-strip {
+  display:grid; grid-template-columns:repeat(2,1fr);
+  border:1px solid var(--border); margin:3rem 3.5rem 0;
+}
+.bs-item {
+  display:flex; align-items:center; gap:1.4rem;
+  padding:1.6rem 2rem; border-bottom:1px solid var(--border);
+  transition:background .2s;
+}
+.bs-item:nth-child(odd) { border-right:1px solid var(--border); }
+.bs-item:last-child:nth-child(odd) { border-right:none; }
+.bs-item:hover { background:var(--mist); }
+.bs-rank { font-family:'Cormorant Garamond',serif; font-size:2.5rem; font-weight:300; color:var(--border); line-height:1; min-width:40px; }
+.bs-icon { font-size:2rem; }
+.bs-info { flex:1; }
+.bs-cat { font-size:0.58rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--rose); }
+.bs-name { font-family:'Cormorant Garamond',serif; font-size:1.05rem; margin:0.2rem 0 0.1rem; }
+.bs-price { font-size:0.72rem; color:var(--gold-lt); }
+.bs-add { background:none; border:1px solid var(--border); color:var(--text3); padding:0.38rem 0.8rem; font-size:0.58rem; letter-spacing:0.14em; text-transform:uppercase; font-family:'Josefin Sans',sans-serif; transition:all .2s; }
+.bs-add:hover { background:var(--rose); border-color:var(--rose); color:var(--ink); }
+
+/* ═══════════════════════════════════════
+   HOME — TESTIMONIALS
+═══════════════════════════════════════ */
+.testimonials { padding:6rem 3.5rem; background:var(--ink2); border-top:1px solid var(--border); }
+.testi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.4rem; margin-top:3rem; }
+.testi-card {
+  background:var(--ink); border:1px solid var(--border); padding:2.2rem;
+  transition:all .3s;
+}
+.testi-card:hover { border-color:rgba(200,132,106,0.4); transform:translateY(-4px); }
+.testi-stars { color:var(--gold); letter-spacing:3px; font-size:0.75rem; margin-bottom:1rem; }
+.testi-text { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.05rem; line-height:1.65; color:var(--text); margin-bottom:1.4rem; }
+.testi-author { font-size:0.62rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--rose); }
+
+/* ═══════════════════════════════════════
+   HOME — NEWSLETTER
+═══════════════════════════════════════ */
+.newsletter {
+  margin:4rem 3.5rem; background:radial-gradient(ellipse at 50% 50%, #2a1c22, #141018);
+  border:1px solid var(--border); padding:4rem; text-align:center;
+}
+.newsletter h2 { font-family:'Cormorant Garamond',serif; font-size:2.8rem; font-weight:300; margin:0.6rem 0 0.8rem; }
+.newsletter p { color:var(--text2); font-size:0.82rem; font-weight:300; margin-bottom:2rem; }
+.newsletter-form { display:flex; max-width:460px; margin:0 auto; gap:0; }
+.nl-input {
+  flex:1; background:var(--ink); border:1px solid var(--border); border-right:none;
+  color:var(--text); padding:0.85rem 1.2rem;
+  font-family:'Josefin Sans',sans-serif; font-size:0.78rem; letter-spacing:0.05em;
+  outline:none; transition:border-color .2s;
+}
+.nl-input:focus { border-color:var(--rose); }
+.nl-input::placeholder { color:var(--text3); }
+.nl-btn {
+  background:var(--rose); color:var(--ink); border:none; padding:0.85rem 1.8rem;
+  font-family:'Josefin Sans',sans-serif; font-size:0.68rem; letter-spacing:0.2em; text-transform:uppercase; font-weight:600;
+  transition:background .2s;
+}
+.nl-btn:hover { background:var(--rose-lt); }
+
+/* ═══════════════════════════════════════
+   SHOP PAGE
+═══════════════════════════════════════ */
+.shop-hero {
+  padding:9rem 3.5rem 3rem;
+  background:radial-gradient(ellipse at 50% 0%, rgba(200,132,106,0.1), transparent 60%);
+}
+.shop-controls {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:1.5rem 3.5rem; border-bottom:1px solid var(--border);
+  flex-wrap:wrap; gap:1rem;
+}
+.filter-pills { display:flex; gap:0.5rem; flex-wrap:wrap; }
+.pill {
+  background:transparent; border:1px solid var(--border);
+  color:var(--text2); padding:0.38rem 1.1rem;
+  font-family:'Josefin Sans',sans-serif; font-size:0.62rem; letter-spacing:0.16em; text-transform:uppercase; font-weight:300;
+  transition:all .2s;
+}
+.pill.active, .pill:hover { background:var(--rose); border-color:var(--rose); color:var(--ink); font-weight:600; }
+.sort-select {
+  background:var(--card); border:1px solid var(--border); color:var(--text2);
+  padding:0.38rem 1rem; font-family:'Josefin Sans',sans-serif;
+  font-size:0.62rem; letter-spacing:0.1em; outline:none;
+}
+.shop-grid-section { padding:3rem 3.5rem 6rem; }
+.shop-products-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.4rem; }
+.results-count { font-size:0.68rem; letter-spacing:0.12em; color:var(--text3); margin-bottom:2rem; }
+
+/* ═══════════════════════════════════════
+   CART PAGE
+═══════════════════════════════════════ */
+.cart-page { padding:8rem 3.5rem 5rem; max-width:1100px; margin:0 auto; }
+.cart-page-title { font-family:'Cormorant Garamond',serif; font-size:clamp(2rem,4vw,3.2rem); font-weight:300; margin-bottom:0.4rem; }
+.cart-layout { display:grid; grid-template-columns:1fr 360px; gap:2rem; margin-top:2.5rem; }
+.cart-item-row {
+  display:grid; grid-template-columns:70px 1fr auto auto;
+  align-items:center; gap:1.5rem; padding:1.2rem 0;
+  border-bottom:1px solid var(--border);
+}
+.ci-icon { font-size:2.2rem; }
+.ci-name { font-family:'Cormorant Garamond',serif; font-size:1.1rem; margin-bottom:2px; }
+.ci-meta { font-size:0.65rem; letter-spacing:0.1em; color:var(--text3); }
+.qty-ctrl { display:flex; align-items:center; gap:0.7rem; }
+.qb {
+  width:26px; height:26px; border:1px solid var(--border); background:none; color:var(--text2);
+  font-size:0.9rem; display:flex; align-items:center; justify-content:center;
+  transition:all .2s;
+}
+.qb:hover { border-color:var(--rose); color:var(--rose); }
+.qn { font-family:'Cormorant Garamond',serif; font-size:1.1rem; min-width:22px; text-align:center; }
+.ci-price { font-family:'Cormorant Garamond',serif; font-size:1.2rem; color:var(--gold-lt); min-width:68px; text-align:right; }
+.ci-del { background:none; border:none; color:var(--text3); font-size:0.9rem; padding:4px; transition:color .2s; }
+.ci-del:hover { color:var(--rose); }
+.cart-empty { text-align:center; padding:5rem 2rem; }
+.cart-empty-icon { font-size:5rem; opacity:0.18; margin-bottom:1.5rem; }
+.cart-empty-title { font-family:'Cormorant Garamond',serif; font-size:1.8rem; font-weight:300; margin-bottom:0.5rem; }
+.cart-empty-sub { color:var(--text3); font-size:0.78rem; margin-bottom:2rem; }
+.order-box {
+  background:var(--card); border:1px solid var(--border);
+  padding:2rem; position:sticky; top:7rem;
+}
+.ob-title { font-family:'Cormorant Garamond',serif; font-size:1.3rem; font-weight:300; margin-bottom:1.5rem; }
+.ob-line { display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:0.7rem; }
+.ob-line .l { color:var(--text3); }
+.ob-div { border:none; border-top:1px solid var(--border); margin:1.2rem 0; }
+.ob-total .l { font-weight:600; font-size:0.85rem; }
+.ob-total .v { font-family:'Cormorant Garamond',serif; font-size:1.5rem; color:var(--gold-lt); }
+.promo-wrap { display:flex; gap:0; margin:1.2rem 0; }
+.promo-in {
+  flex:1; background:var(--ink); border:1px solid var(--border); border-right:none;
+  color:var(--text); padding:0.6rem 0.9rem;
+  font-family:'Josefin Sans',sans-serif; font-size:0.72rem; outline:none;
+}
+.promo-in:focus { border-color:var(--rose); }
+.promo-in::placeholder { color:var(--text3); }
+.promo-btn {
+  background:var(--border); border:1px solid var(--border); color:var(--text2);
+  padding:0 1rem; font-family:'Josefin Sans',sans-serif; font-size:0.6rem; letter-spacing:0.15em; text-transform:uppercase;
+  transition:all .2s;
+}
+.promo-btn:hover { background:var(--rose); border-color:var(--rose); color:var(--ink); }
+.checkout-btn {
+  width:100%; background:var(--rose); color:var(--ink); border:none; padding:1.1rem;
+  font-family:'Josefin Sans',sans-serif; font-size:0.72rem; letter-spacing:0.22em; text-transform:uppercase; font-weight:600;
+  transition:all .25s; margin-top:0.6rem;
+}
+.checkout-btn:hover { background:var(--rose-lt); }
+.checkout-btn:disabled { opacity:0.35; }
+.secure-txt { text-align:center; font-size:0.6rem; color:var(--text3); margin-top:0.7rem; letter-spacing:0.08em; }
+
+/* SUCCESS OVERLAY */
+.success-ov {
+  display:none; position:fixed; inset:0; background:rgba(13,11,14,0.97); z-index:600;
+  align-items:center; justify-content:center; flex-direction:column;
+  text-align:center; padding:2rem;
+}
+.success-ov.show { display:flex; animation:pgIn .4s ease; }
+.sov-icon { font-size:4.5rem; margin-bottom:1.5rem; }
+.sov-title { font-family:'Cormorant Garamond',serif; font-size:2.8rem; font-weight:300; margin-bottom:0.8rem; }
+.sov-sub { color:var(--text2); font-size:0.82rem; max-width:380px; line-height:1.7; margin-bottom:2rem; font-weight:300; }
+.sov-id { font-family:'Cormorant Garamond',serif; font-size:1rem; color:var(--rose-lt); letter-spacing:0.15em; margin-bottom:2rem; }
+
+/* ═══════════════════════════════════════
+   ABOUT PAGE
+═══════════════════════════════════════ */
+.about-hero {
+  min-height:65vh; display:flex; align-items:flex-end;
+  padding:9rem 3.5rem 4rem; position:relative; overflow:hidden;
+  background:radial-gradient(ellipse at 60% 30%, rgba(200,132,106,0.13), transparent 60%);
+}
+.about-hero h1 { font-family:'Cormorant Garamond',serif; font-weight:300; font-size:clamp(3.5rem,6vw,7rem); line-height:0.92; max-width:800px; }
+.about-split { display:grid; grid-template-columns:1fr 1fr; padding:0 3.5rem; border-top:1px solid var(--border); }
+.ab-left { padding:4rem 4rem 4rem 0; border-right:1px solid var(--border); }
+.ab-right { padding:4rem 0 4rem 4rem; display:flex; align-items:center; justify-content:center; font-size:10rem; position:relative; overflow:hidden; }
+.ab-year { position:absolute; font-family:'Cormorant Garamond',serif; font-size:10rem; font-weight:300; color:rgba(200,132,106,0.06); user-select:none; right:-1rem; bottom:-2rem; }
+.ab-text { color:var(--text2); font-size:0.88rem; line-height:1.85; font-weight:300; margin:1rem 0; }
+.ab-quote { border-left:2px solid var(--rose); padding-left:1.4rem; font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.2rem; line-height:1.6; margin:2rem 0; }
+.values-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); padding:0 3.5rem; border-top:1px solid var(--border); border-bottom:1px solid var(--border); margin-top:4rem; }
+.val-card { background:var(--card); padding:2.2rem; transition:background .3s; }
+.val-card:hover { background:var(--ink2); }
+.val-icon { font-size:1.8rem; margin-bottom:0.8rem; }
+.val-title { font-family:'Cormorant Garamond',serif; font-size:1.1rem; margin-bottom:0.4rem; }
+.val-text { color:var(--text3); font-size:0.75rem; line-height:1.55; font-weight:300; }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media(max-width:1100px) {
+  .prod-grid { grid-template-columns:repeat(3,1fr); }
+}
+@media(max-width:900px) {
+  nav { padding:1rem 1.5rem; }
+  .nav-links { display:none; }
+  .hero { grid-template-columns:1fr; padding-top:5rem; }
+  .hero-left { padding:3rem 1.5rem; }
+  .hero-right { display:none; }
+  .section, .shop-hero, .shop-grid-section, .testimonials, .newsletter-area { padding-left:1.5rem; padding-right:1.5rem; }
+  .newsletter { margin:2rem 1.5rem; }
+  .editorial { grid-template-columns:1fr; margin:0 1.5rem; }
+  .ed-left { min-height:260px; padding:3rem; }
+  .bestseller-strip { margin:2rem 1.5rem 0; grid-template-columns:1fr; }
+  .bs-item:nth-child(odd) { border-right:none; }
+  .bs-item:not(:last-child) { border-bottom:1px solid var(--border); }
+  .prod-grid, .prod-grid-3, .shop-products-grid { grid-template-columns:repeat(2,1fr); }
+  .cart-layout { grid-template-columns:1fr; }
+  .cart-page { padding:7rem 1.5rem 3rem; }
+  .about-split { grid-template-columns:1fr; padding:0 1.5rem; }
+  .ab-right { display:none; }
+  .ab-left { padding:3rem 0; border-right:none; }
+  .values-grid { grid-template-columns:1fr 1fr; padding:0 1.5rem; }
+  .testi-grid { grid-template-columns:1fr; }
+  .footer-grid { grid-template-columns:1fr 1fr; gap:2rem; padding:0; }
+  footer { padding:3rem 1.5rem 1.5rem; }
+  .shop-controls { padding:1.2rem 1.5rem; }
+  .brands-row { display:none; }
+  .hero-stats { gap:1.5rem; }
+  .newsletter-form { flex-direction:column; }
+  .nl-input { border-right:1px solid var(--border); }
+}
+@media(max-width:600px) {
+  .prod-grid, .prod-grid-3, .shop-products-grid { grid-template-columns:1fr; }
+  .values-grid { grid-template-columns:1fr; }
+  .footer-grid { grid-template-columns:1fr; }
+  .hero-stats { flex-wrap:wrap; }
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<div id="toast"></div>
+
+<!-- ════════════ NAVBAR ════════════ -->
+<nav>
+  <a class="nav-logo" href="#" onclick="nav('home')">LUMIÈ<span>RE</span></a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="nav('home')" id="nl-home">Home</a></li>
+    <li><a href="#" onclick="nav('shop')" id="nl-shop">Shop</a></li>
+    <li><a href="#" onclick="nav('about')" id="nl-about">About</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-search btn" onclick="showToast('Search coming soon ✨')">⌕</button>
+    <button class="nav-cart-btn btn" onclick="nav('cart')">
+      Bag <span class="cart-dot" id="cartDot">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════
+     HOME PAGE
+══════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-left">
+      <div class="hero-pretitle">New Collection · Spring 2025</div>
+      <h1 class="hero-title">
+        <span class="ht1">Reveal</span>
+        <span class="ht2">Your</span>
+        <span class="ht3">Radiance</span>
+      </h1>
+      <p class="hero-sub">
+        Luxury skincare and cosmetics crafted from the earth's rarest botanicals.
+        Science-backed beauty for the woman who refuses to compromise.
+      </p>
+      <div class="hero-cta">
+        <button class="btn btn-rose" onclick="nav('shop')">Shop Collection</button>
+        <button class="btn btn-outline" onclick="nav('about')">Our Philosophy</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="hs-num">98%</div><div class="hs-lbl">Natural Ingredients</div></div>
+        <div><div class="hs-num">12K+</div><div class="hs-lbl">Happy Customers</div></div>
+        <div><div class="hs-num">2003</div><div class="hs-lbl">Est. Year</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div style="position:relative">
+        <div class="hero-orb">✿
+          <div class="orb-ring"></div>
+          <div class="orb-ring-2"></div>
+        </div>
+        <div class="hero-float-card hfc1">
+          <div class="hfc-label">Bestseller</div>
+          <div class="hfc-val">Velvet Rose Serum</div>
+        </div>
+        <div class="hero-float-card hfc2">
+          <div class="hfc-label">Award 2024</div>
+          <div class="hfc-val">Best Luxury Brand</div>
+        </div>
+        <div class="hero-float-card hfc3">
+          <div class="hfc-label">Ingredient</div>
+          <div class="hfc-val">Damask Rose Oil</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee">
+    <div class="marquee-inner">
+      <span>✦ Cruelty Free</span><span>✦ Vegan</span><span>✦ Dermatologist Tested</span>
+      <span>✦ Sustainably Sourced</span><span>✦ Paraben Free</span><span>✦ Eco Packaging</span>
+      <span>✦ Award Winning</span><span>✦ Luxury Formulas</span>
+      <span>✦ Cruelty Free</span><span>✦ Vegan</span><span>✦ Dermatologist Tested</span>
+      <span>✦ Sustainably Sourced</span><span>✦ Paraben Free</span><span>✦ Eco Packaging</span>
+      <span>✦ Award Winning</span><span>✦ Luxury Formulas</span>
+    </div>
+  </div>
+
+  <!-- BRANDS -->
+  <div class="brands-row">
+    <div class="brand-cell">Vogue</div>
+    <div class="brand-cell">Elle</div>
+    <div class="brand-cell">Harper's Bazaar</div>
+    <div class="brand-cell">Allure</div>
+    <div class="brand-cell">Refinery29</div>
+    <div class="brand-cell">WWD</div>
+  </div>
+
+  <!-- FEATURED -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">New Arrivals</span>
+        <h2 class="display-title" style="font-size:2.5rem">Spring <em>Essentials</em></h2>
+      </div>
+      <button class="btn-ghost btn" onclick="nav('shop')">View All →</button>
+    </div>
+    <div class="prod-grid" id="home-featured-grid">
+      <!-- rendered by JS -->
+    </div>
+  </section>
+
+  <!-- EDITORIAL -->
+  <div class="editorial">
+    <div class="ed-left">🌹</div>
+    <div class="ed-right">
+      <span class="eyebrow">Our Promise</span>
+      <h2 class="display-title" style="font-size:2.2rem">Beauty Without <em>Compromise</em></h2>
+      <p>Every LUMIÈRE formula begins with a simple question: would we put this on our own skin? Inspired by ancestral rituals and refined through modern biotechnology, each product is a marriage of nature and science.</p>
+      <p>We source Damask rose from the valleys of Bulgaria, Neroli from the groves of Morocco, and Squalane from sustainably harvested olives. Because your skin deserves nothing less.</p>
+      <button class="btn btn-outline" onclick="nav('about')">Read Our Story</button>
+    </div>
+  </div>
+
+  <!-- BESTSELLERS STRIP -->
+  <div class="bestseller-strip" id="bs-strip"><!-- rendered by JS --></div>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials">
+    <div style="text-align:center;margin-bottom:0.5rem">
+      <span class="eyebrow">Reviews</span>
+      <h2 class="display-title" style="font-size:2.5rem">Loved by <em>Women</em> Worldwide</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">"The Velvet Rose Serum transformed my skin in two weeks. I've tried every luxury brand — nothing compares to the depth of hydration LUMIÈRE gives."</div>
+        <div class="testi-author">— Priya S., Mumbai</div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">"I'm obsessed with the Midnight Repair Cream. My skin glows every morning. My derm actually asked what I was using differently!"</div>
+        <div class="testi-author">— Anika R., Bangalore</div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <div class="testi-text">"The packaging is gorgeous, the scent is divine, and most importantly — it actually works. LUMIÈRE is worth every single rupee."</div>
+        <div class="testi-author">— Kavya M., Delhi</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <div class="newsletter" style="margin:4rem 3.5rem;">
+    <span class="eyebrow">Stay Radiant</span>
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:2.5rem;font-weight:300;margin:0.6rem 0 0.7rem;">Your Glow, <em style="font-style:italic;color:var(--rose-lt)">Delivered</em></h2>
+    <p style="color:var(--text2);font-size:0.8rem;font-weight:300;margin-bottom:2rem;">Subscribe for exclusive launches, rituals, and 15% off your first order.</p>
+    <div class="newsletter-form">
+      <input type="email" class="nl-input" placeholder="your@email.com" id="nlEmail">
+      <button class="nl-btn btn" onclick="nlSubmit()">Subscribe</button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name">LUMIÈ<span>RE</span></div>
+        <div class="footer-tagline">Luxury cosmetics rooted in nature, refined by science. Since 2003.</div>
+      </div>
+      <div class="footer-col"><h4>Shop</h4><ul class="footer-links">
+        <li><a href="#" onclick="nav('shop')">All Products</a></li>
+        <li><a href="#" onclick="nav('shop')">Skincare</a></li>
+        <li><a href="#" onclick="nav('shop')">Makeup</a></li>
+        <li><a href="#" onclick="nav('shop')">Fragrance</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Company</h4><ul class="footer-links">
+        <li><a href="#" onclick="nav('about')">About Us</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Help</h4><ul class="footer-links">
+        <li><a href="#">Shipping & Returns</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2024 LUMIÈRE Cosmetics. All rights reserved.</span>
+      <div class="social-row">
+        <a class="soc-btn" href="#">ig</a>
+        <a class="soc-btn" href="#">fb</a>
+        <a class="soc-btn" href="#">yt</a>
+        <a class="soc-btn" href="#">pi</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     SHOP PAGE
+══════════════════════════════════════ -->
+<div class="page" id="page-shop">
+  <div class="shop-hero">
+    <span class="eyebrow">Our Collection</span>
+    <h1 class="display-title" style="font-size:clamp(3rem,5vw,5.5rem)">The <em>Edit</em></h1>
+    <p style="color:var(--text2);font-size:0.85rem;font-weight:300;max-width:460px;line-height:1.8;margin-top:1rem;">Every formula a love letter to your skin. Explore our complete range of luxury cosmetics.</p>
+  </div>
+  <div class="shop-controls">
+    <div class="filter-pills" id="filterPills">
+      <button class="pill active" data-cat="all">All</button>
+      <button class="pill" data-cat="skincare">Skincare</button>
+      <button class="pill" data-cat="makeup">Makeup</button>
+      <button class="pill" data-cat="fragrance">Fragrance</button>
+      <button class="pill" data-cat="bodycare">Body Care</button>
+    </div>
+    <select class="sort-select" id="sortSel" onchange="renderShop()">
+      <option value="default">Featured</option>
+      <option value="price-asc">Price: Low to High</option>
+      <option value="price-desc">Price: High to Low</option>
+      <option value="name">Name A–Z</option>
+    </select>
+  </div>
+  <div class="shop-grid-section">
+    <div class="results-count" id="resultsCount"></div>
+    <div class="shop-products-grid" id="shopGrid"></div>
+  </div>
+  <footer>
+    <div class="footer-grid">
+      <div><div class="footer-brand-name">LUMIÈ<span>RE</span></div><div class="footer-tagline">Luxury cosmetics rooted in nature, refined by science. Since 2003.</div></div>
+      <div class="footer-col"><h4>Shop</h4><ul class="footer-links"><li><a href="#" onclick="nav('shop')">All Products</a></li><li><a href="#">Skincare</a></li><li><a href="#">Makeup</a></li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul class="footer-links"><li><a href="#" onclick="nav('about')">About Us</a></li><li><a href="#">Sustainability</a></li></ul></div>
+      <div class="footer-col"><h4>Help</h4><ul class="footer-links"><li><a href="#">Shipping</a></li><li><a href="#">FAQ</a></li><li><a href="#">Contact</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span class="footer-copy">© 2024 LUMIÈRE Cosmetics.</span><div class="social-row"><a class="soc-btn" href="#">ig</a><a class="soc-btn" href="#">fb</a></div></div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     CART PAGE
+══════════════════════════════════════ -->
+<div class="page" id="page-cart">
+  <div class="cart-page">
+    <span class="eyebrow">Your Selection</span>
+    <h1 class="cart-page-title">Shopping <em style="font-style:italic;color:var(--rose-lt)">Bag</em></h1>
+    <div style="color:var(--text3);font-size:0.7rem;margin-top:0.3rem;letter-spacing:0.08em" id="cartSub"></div>
+    <div class="cart-layout" id="cartLayout"></div>
+  </div>
+
+  <div class="success-ov" id="successOv">
+    <div class="sov-icon">✨</div>
+    <h2 class="sov-title">Order Placed</h2>
+    <p class="sov-sub">Thank you for choosing LUMIÈRE. Your radiance is on its way. Expect delivery in 3–5 business days.</p>
+    <div class="sov-id" id="sovId"></div>
+    <button class="btn btn-rose" onclick="nav('shop');document.getElementById('successOv').classList.remove('show')" style="margin-bottom:0.8rem">Continue Shopping</button>
+    <button class="btn btn-outline" onclick="nav('home');document.getElementById('successOv').classList.remove('show')">Back to Home</button>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div><div class="footer-brand-name">LUMIÈ<span>RE</span></div><div class="footer-tagline">Luxury cosmetics since 2003.</div></div>
+      <div class="footer-col"><h4>Shop</h4><ul class="footer-links"><li><a href="#" onclick="nav('shop')">All Products</a></li></ul></div>
+      <div class="footer-col"><h4>Help</h4><ul class="footer-links"><li><a href="#">Shipping</a></li><li><a href="#">Returns</a></li></ul></div>
+      <div class="footer-col"><h4>Legal</h4><ul class="footer-links"><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span class="footer-copy">© 2024 LUMIÈRE Cosmetics.</span></div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     ABOUT PAGE
+══════════════════════════════════════ -->
+<div class="page" id="page-about">
+  <div class="about-hero">
+    <div style="position:relative;z-index:1">
+      <span class="eyebrow">Est. 2003 · Paris & Mumbai</span>
+      <h1 style="font-family:'Cormorant Garamond',serif;font-weight:300;font-size:clamp(3rem,6vw,6.5rem);line-height:0.92;max-width:800px">
+        Beauty Born from<br><em style="font-style:italic;color:var(--rose-lt)">Conviction</em>
+      </h1>
+    </div>
+  </div>
+
+  <div class="about-split">
+    <div class="ab-left">
+      <span class="eyebrow">Our Story</span>
+      <h2 class="display-title" style="font-size:2rem">From a <em>Single Rose</em><br>to a Movement</h2>
+      <p class="ab-text">LUMIÈRE began with a single question: why should luxury beauty compromise on integrity? In 2003, our founder Isabelle Nair walked away from a career at a prestige cosmetics house to build something different — a brand where every ingredient could be traced, every formula justified, and every product genuinely transformative.</p>
+      <blockquote class="ab-quote">
+        "Luxury is not excess. Luxury is precision — knowing exactly what to put on your skin and why."
+        <span style="display:block;font-family:'Josefin Sans',sans-serif;font-style:normal;font-size:0.65rem;letter-spacing:0.16em;color:var(--rose);text-transform:uppercase;margin-top:0.5rem">— Isabelle Nair, Founder</span>
+      </blockquote>
+      <p class="ab-text">Today, LUMIÈRE is trusted by over 12,000 women across India, the Middle East, and Europe. We remain proudly independent, family-owned, and relentlessly committed to the skin you're in.</p>
+      <button class="btn btn-rose" onclick="nav('shop')" style="margin-top:1.5rem">Shop the Collection</button>
+    </div>
+    <div class="ab-right">
+      🌹
+      <div class="ab-year">2003</div>
+    </div>
+  </div>
+
+  <div class="values-grid" style="margin-top:0">
+    <div class="val-card"><div class="val-icon">🌱</div><div class="val-title">Clean Formulas</div><div class="val-text">Zero parabens, sulfates, or synthetic fragrances. Always and without exception.</div></div>
+    <div class="val-card"><div class="val-icon">🐰</div><div class="val-title">Cruelty Free</div><div class="val-text">Never tested on animals. Certified by Leaping Bunny since our founding day.</div></div>
+    <div class="val-card"><div class="val-icon">♻️</div><div class="val-title">Sustainable</div><div class="val-text">Refillable packaging, carbon-neutral shipping, and regenerative sourcing partnerships.</div></div>
+    <div class="val-card"><div class="val-icon">🔬</div><div class="val-title">Science-Backed</div><div class="val-text">Every formula clinically tested by independent dermatologists before launch.</div></div>
+  </div>
+
+  <section class="section">
+    <div style="text-align:center;margin-bottom:3rem">
+      <span class="eyebrow">The Team</span>
+      <h2 class="display-title" style="font-size:2.5rem">The <em>Faces</em> of LUMIÈRE</h2>
+    </div>
+    <div class="prod-grid-3">
+      <div class="prod-card" style="text-align:center">
+        <div class="prod-img" style="height:200px;font-size:5rem">👩</div>
+        <div class="prod-body">
+          <div class="prod-name">Isabelle Nair</div>
+          <div class="prod-cat">Founder & Creative Director</div>
+          <div class="prod-desc">Former perfumer. Believer in beauty with purpose. Based between Paris and Mumbai.</div>
+        </div>
+      </div>
+      <div class="prod-card" style="text-align:center">
+        <div class="prod-img" style="height:200px;font-size:5rem">👨‍🔬</div>
+        <div class="prod-body">
+          <div class="prod-name">Dr. Arjun Mehta</div>
+          <div class="prod-cat">Chief Formulation Scientist</div>
+          <div class="prod-desc">PhD Biochemistry, IIT Bombay. 18 years developing luxury skincare at leading labs.</div>
+        </div>
+      </div>
+      <div class="prod-card" style="text-align:center">
+        <div class="prod-img" style="height:200px;font-size:5rem">👩‍🎨</div>
+        <div class="prod-body">
+          <div class="prod-name">Meera Krishnan</div>
+          <div class="prod-cat">Head of Design & Packaging</div>
+          <div class="prod-desc">Every LUMIÈRE bottle is a work of art. Meera ensures beauty extends beyond the formula.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div><div class="footer-brand-name">LUMIÈ<span>RE</span></div><div class="footer-tagline">Luxury cosmetics rooted in nature, refined by science. Since 2003.</div></div>
+      <div class="footer-col"><h4>Shop</h4><ul class="footer-links"><li><a href="#" onclick="nav('shop')">All Products</a></li><li><a href="#">Skincare</a></li><li><a href="#">Makeup</a></li></ul></div>
+      <div class="footer-col"><h4>Company</h4><ul class="footer-links"><li><a href="#" onclick="nav('about')">About Us</a></li><li><a href="#">Sustainability</a></li></ul></div>
+      <div class="footer-col"><h4>Help</h4><ul class="footer-links"><li><a href="#">Shipping</a></li><li><a href="#">Contact</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span class="footer-copy">© 2024 LUMIÈRE Cosmetics. All rights reserved.</span><div class="social-row"><a class="soc-btn" href="#">ig</a><a class="soc-btn" href="#">fb</a><a class="soc-btn" href="#">yt</a></div></div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+/* ── CURSOR ── */
+const cur = document.getElementById('cur');
+const curRing = document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function tick(){rx+=(mx-rx)*0.15;ry+=(my-ry)*0.15;curRing.style.left=rx+'px';curRing.style.top=ry+'px';requestAnimationFrame(tick);})();
+
+/* ── TOAST ── */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ── CART ── */
+let cart=[];
+function cartCount(){ return cart.reduce((s,i)=>s+i.qty,0); }
+function updateDot(){ document.getElementById('cartDot').textContent=cartCount(); }
+function addToCart(name,price,icon){
+  const ex=cart.find(i=>i.name===name);
+  if(ex)ex.qty++; else cart.push({name,price,icon,qty:1});
+  updateDot(); showToast('✦ '+name+' added to bag');
+}
+
+/* ── PRODUCT DATA ── */
+const PRODUCTS = [
+  {id:1,name:'Velvet Rose Serum',cat:'skincare',price:3200,badge:'Bestseller',badgeCls:'badge-new',icon:'🌹',desc:'Damask rose oil, hyaluronic acid, vitamin C. Radiance in a bottle.'},
+  {id:2,name:'Midnight Repair Cream',cat:'skincare',price:4800,badge:'Award',badgeCls:'badge-sale',icon:'🌙',desc:'Retinol & bakuchiol night repair. Wake up transformed.'},
+  {id:3,name:'Solar Glow SPF 50',cat:'skincare',price:2600,badge:'',badgeCls:'',icon:'☀️',desc:'Weightless mineral sunscreen with a luminous skin-tint finish.'},
+  {id:4,name:'Botanical Eye Elixir',cat:'skincare',price:3800,badge:'Limited',badgeCls:'badge-ltd',icon:'👁️',desc:'Caffeine, peptides, rose hip oil. Goodbye, dark circles.'},
+  {id:5,name:'Satin Lip Colour',cat:'makeup',price:1800,badge:'New',badgeCls:'badge-new',icon:'💄',desc:'12-hour wear, creamy satin finish. 18 shades of perfection.'},
+  {id:6,name:'Cloud Skin Foundation',cat:'makeup',price:3400,badge:'',badgeCls:'',icon:'🌫️',desc:'Buildable coverage, skin-like finish. 36 inclusive shades.'},
+  {id:7,name:'Gilded Highlighter',cat:'makeup',price:2200,badge:'Sale',badgeCls:'badge-sale',icon:'✨',desc:'24k gold micro-pigments. Inner glow meets outer radiance.'},
+  {id:8,name:'Lash Amplify Mascara',cat:'makeup',price:1600,badge:'',badgeCls:'',icon:'👁️',desc:'Tubing formula, no smudge, no flake. 48-hour drama.'},
+  {id:9,name:'Neroli Bloom Eau de Parfum',cat:'fragrance',price:6800,badge:'Signature',badgeCls:'badge-ltd',icon:'🧴',desc:'Morocco neroli, white musk, amber woods. 50ml.'},
+  {id:10,name:'Rose Oud Intense',cat:'fragrance',price:8400,badge:'Limited',badgeCls:'badge-new',icon:'🌸',desc:'Bulgarian rose absolute & agarwood. A fragrance for forever.'},
+  {id:11,name:'Midnight Jasmine EDT',cat:'fragrance',price:4200,badge:'',badgeCls:'',icon:'🌿',desc:'Sambac jasmine, sandalwood, vetiver. Sensual and grounding.'},
+  {id:12,name:'Satin Body Oil',cat:'bodycare',price:2800,badge:'New',badgeCls:'badge-new',icon:'💧',desc:'Jojoba, rosehip & gold shimmer. Head-to-toe luminosity.'},
+  {id:13,name:'Velvet Body Butter',cat:'bodycare',price:2200,badge:'',badgeCls:'',icon:'🧁',desc:'Shea, mango, cocoa butters. 48-hr moisture lock.'},
+  {id:14,name:'Rose Bath Ritual Set',cat:'bodycare',price:5200,badge:'Gift',badgeCls:'badge-sale',icon:'🛁',desc:'Salts, oils, and botanicals for the ultimate bath ceremony.'},
+];
+
+/* ── WISHLIST ── */
+let wishlist = new Set();
+function toggleWishlist(id, btn){
+  if(wishlist.has(id)){ wishlist.delete(id); btn.classList.remove('wishlisted'); btn.textContent='♡'; showToast('Removed from wishlist'); }
+  else { wishlist.add(id); btn.classList.add('wishlisted'); btn.textContent='♥'; showToast('✦ Added to wishlist'); }
+}
+
+/* ── PRODUCT CARD HTML ── */
+function prodCard(p, showWishlist=true){
+  return `<div class="prod-card">
+    <div class="prod-img">
+      ${p.icon}
+      ${p.badge ? `<div class="prod-badge ${p.badgeCls}">${p.badge}</div>` : ''}
+      ${showWishlist ? `<button class="wishlist-btn${wishlist.has(p.id)?' wishlisted':''}" onclick="toggleWishlist(${p.id},this);event.stopPropagation()">${wishlist.has(p.id)?'♥':'♡'}</button>` : ''}
+    </div>
+    <div class="prod-body">
+      <div class="prod-cat">${p.cat}</div>
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-desc">${p.desc}</div>
+      <div class="prod-foot">
+        <div class="prod-price">₹${p.price.toLocaleString('en-IN')}</div>
+        <button class="add-cart-btn btn" onclick="addToCart('${p.name}',${p.price},'${p.icon}')">Add to Bag</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── HOME FEATURED ── */
+function renderHomeFeatured(){
+  const featured = PRODUCTS.slice(0,4);
+  document.getElementById('home-featured-grid').innerHTML = featured.map(p=>prodCard(p)).join('');
+}
+
+/* ── HOME BESTSELLERS ── */
+function renderBestSellers(){
+  const bs = [PRODUCTS[0],PRODUCTS[1],PRODUCTS[4],PRODUCTS[8],PRODUCTS[11],PRODUCTS[6]];
+  document.getElementById('bs-strip').innerHTML = bs.map((p,i)=>`
+    <div class="bs-item">
+      <div class="bs-rank">0${i+1}</div>
+      <div class="bs-icon">${p.icon}</div>
+      <div class="bs-info">
+        <div class="bs-cat">${p.cat}</div>
+        <div class="bs-name">${p.name}</div>
+        <div class="bs-price">₹${p.price.toLocaleString('en-IN')}</div>
+      </div>
+      <button class="bs-add btn" onclick="addToCart('${p.name}',${p.price},'${p.icon}')">+ Bag</button>
+    </div>`).join('');
+}
+
+/* ── SHOP PAGE ── */
+let activeFilter = 'all';
+function renderShop(){
+  let items = activeFilter==='all' ? PRODUCTS : PRODUCTS.filter(p=>p.cat===activeFilter);
+  const sort = document.getElementById('sortSel').value;
+  if(sort==='price-asc') items=[...items].sort((a,b)=>a.price-b.price);
+  if(sort==='price-desc') items=[...items].sort((a,b)=>b.price-a.price);
+  if(sort==='name') items=[...items].sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById('resultsCount').textContent = items.length+' products';
+  document.getElementById('shopGrid').innerHTML = items.map(p=>prodCard(p)).join('');
+}
+
+document.querySelectorAll('.filter-pills .pill').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-pills .pill').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.cat;
+    renderShop();
+  });
+});
+
+/* ── CART PAGE ── */
+function renderCart(){
+  const layout = document.getElementById('cartLayout');
+  const sub = document.getElementById('cartSub');
+  const count = cartCount();
+  sub.textContent = count ? count+' item'+(count>1?'s':'')+' selected' : 'Your bag is empty';
+  if(!cart.length){
+    layout.innerHTML=`<div class="cart-empty" style="grid-column:1/-1">
+      <div class="cart-empty-icon">🛍️</div>
+      <div class="cart-empty-title">Your bag is empty</div>
+      <div class="cart-empty-sub">Discover something beautiful</div>
+      <button class="btn btn-rose" onclick="nav('shop')" style="margin-top:1rem">Shop Collection</button>
+    </div>`;
+    return;
+  }
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const gst = Math.round(subtotal*0.18);
+  const shipping = subtotal > 5000 ? 0 : 149;
+  const total = subtotal+gst+shipping;
+  layout.innerHTML=`
+    <div>
+      ${cart.map((item,idx)=>`
+        <div class="cart-item-row">
+          <div class="ci-icon">${item.icon}</div>
+          <div>
+            <div class="ci-name">${item.name}</div>
+            <div class="ci-meta">₹${item.price.toLocaleString('en-IN')} · each</div>
+          </div>
+          <div class="qty-ctrl">
+            <button class="qb btn" onclick="cQty(${idx},-1)">−</button>
+            <span class="qn">${item.qty}</span>
+            <button class="qb btn" onclick="cQty(${idx},1)">+</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem">
+            <div class="ci-price">₹${(item.price*item.qty).toLocaleString('en-IN')}</div>
+            <button class="ci-del btn" onclick="cDel(${idx})">✕</button>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="order-box">
+      <div class="ob-title">Order Summary</div>
+      <div class="ob-line"><span class="l">Subtotal</span><span>₹${subtotal.toLocaleString('en-IN')}</span></div>
+      <div class="ob-line"><span class="l">GST (18%)</span><span>₹${gst.toLocaleString('en-IN')}</span></div>
+      <div class="ob-line"><span class="l">Shipping</span><span>${shipping===0?'<span style="color:var(--rose)">Free</span>':'₹'+shipping}</span></div>
+      ${shipping>0?'<div style="font-size:0.6rem;color:var(--text3);margin-top:-0.4rem;margin-bottom:0.4rem">Free shipping on orders over ₹5,000</div>':''}
+      <hr class="ob-div">
+      <div class="ob-line ob-total"><span class="l">Total</span><span class="v">₹${total.toLocaleString('en-IN')}</span></div>
+      <div class="promo-wrap">
+        <input type="text" class="promo-in" placeholder="Promo code" id="promoIn">
+        <button class="promo-btn btn" onclick="applyPromo()">Apply</button>
+      </div>
+      <button class="checkout-btn btn" onclick="checkout()">Place Order →</button>
+      <div class="secure-txt">🔒 Secure checkout · SSL Encrypted</div>
+    </div>`;
+}
+
+function cQty(idx,d){cart[idx].qty+=d;if(cart[idx].qty<=0)cart.splice(idx,1);updateDot();renderCart();}
+function cDel(idx){const n=cart[idx].name;cart.splice(idx,1);updateDot();renderCart();showToast(n+' removed from bag');}
+function applyPromo(){const v=document.getElementById('promoIn')?.value?.trim().toUpperCase();showToast(v==='LUMIERE15'?'🌹 15% off applied (demo)':'Invalid promo code');}
+function checkout(){
+  const id='LM-'+Date.now().toString(36).toUpperCase();
+  cart=[]; updateDot(); renderCart();
+  document.getElementById('sovId').textContent='Order '+id;
+  document.getElementById('successOv').classList.add('show');
+}
+
+/* ── NAVIGATION ── */
+function nav(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    a.classList.toggle('active', a.id==='nl-'+page);
+  });
+  if(page==='cart') renderCart();
+  if(page==='shop') renderShop();
+  return false;
+}
+
+/* ── NEWSLETTER ── */
+function nlSubmit(){
+  const e=document.getElementById('nlEmail').value.trim();
+  if(!e||!e.includes('@')){showToast('Please enter a valid email');return;}
+  document.getElementById('nlEmail').value='';
+  showToast('🌹 Welcome to LUMIÈRE! 15% off code sent to your email.');
+}
+
+/* ── INIT ── */
+renderHomeFeatured();
+renderBestSellers();
+renderShop();
+</script>
+</body>
+</html>
